@@ -269,6 +269,8 @@ class Node:
 
     def lower(self, buf: bytearray): ...
 
+    def lift(self) -> str: ...
+
     def traverse(self, func: Callable[["Node"], None]):
         # default impl for terminal nodes
         func(self)
@@ -281,6 +283,9 @@ class BoolNode(Node):
 
     def lower(self, buf):
         buf.append(op.OP_1 if self.value else op.OP_0)
+
+    def lift(self):
+        return str(self.value)
 
 
 _wrap2ops = {
@@ -333,6 +338,9 @@ class WrapperNode(Node):
     def lower(self, buf):
         self._lower(buf, self.type)
 
+    def lift(self):
+        return self.child.lift()
+
     def traverse(self, func: Callable[["Node"], None]):
         self.child.traverse(func)
         func(self)
@@ -359,6 +367,9 @@ class FragmentNode(Node):
     def __init__(self, type: str):
         super().__init__()
         self.type = type
+
+    def lift(self, args: object, type: str | None = None) -> str:
+        return f"{type if type is not None else self.type}({args})"
 
 
 class Key:
@@ -398,6 +409,10 @@ class Key:
         write_op_push(buf, len(data))
         buf.extend(data)
 
+    def lift(self) -> str:
+        # FIXME: maybe a bad idea to ignore change & index
+        return f"@{self.alias}"
+
 
 class KeyNode(FragmentNode):
     def __init__(self, type: str, key: Key):
@@ -416,6 +431,9 @@ class KeyNode(FragmentNode):
         elif self.type == "pkh":
             WrapperNode("c", KeyNode("pk_h", self.key)).lower(buf)
 
+    def lift(self) -> str:
+        return super().lift(self.key.lift(), type="pk")
+
 
 class TimeNode(FragmentNode):
     def __init__(self, type: str, time: int):
@@ -429,6 +447,9 @@ class TimeNode(FragmentNode):
             buf.append(op.OP_CHECKSEQUENCEVERIFY)
         elif self.type == "after":
             buf.append(op.OP_CHECKLOCKTIMEVERIFY)
+
+    def lift(self) -> str:
+        return super().lift(self.time)
 
 
 class HashNode(FragmentNode):
@@ -444,6 +465,10 @@ class HashNode(FragmentNode):
         write_op_push(buf, len(self.value))
         buf.extend(self.value)
         buf.append(op.OP_EQUAL)
+
+    def lift(self) -> str:
+        from ubinascii import hexlify
+        return super().lift(hexlify(self.value))
 
 
 class LogicalNode(FragmentNode):
@@ -480,6 +505,18 @@ class LogicalNode(FragmentNode):
             write_num(buf, self.thresh)
             buf.append(op.OP_EQUAL)
 
+    def lift(self) -> str:
+        children = [child.lift() for child in self.children]
+
+        if self.type == "andor":
+            return f"or(and({children[0]}, {children[1]}), {children[2]})"
+
+        args = ", ".join(children)
+        if self.thresh is not None:
+            args = f"{self.thresh}, {args}"
+        type = self.type.split('_')[0]
+        return super().lift(args, type)
+
     def traverse(self, func: Callable[["Node"], None]):
         for child in self.children:
             child.traverse(func)
@@ -507,6 +544,10 @@ class MultiNode(FragmentNode):
                 buf.append(op.OP_CHECKSIGADD)
             write_num(buf, self.k)
             buf.append(op.OP_NUMEQUAL)
+
+    def lift(self) -> str:
+        args = ", ".join(f"pk({key.lift()})" for key in self.keys)
+        return super().lift(args, type="thresh")
 
 
 def for_each_key(root: Node, func: Callable[[Key], None]):

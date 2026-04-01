@@ -18,11 +18,17 @@ async def register_policy(
     from trezor.messages import PolicyRegistration
     from trezor.ui.layouts import confirm_action, confirm_value
 
+    from .miniscript import Parser
+
+    root = Parser(coin, msg.template).parse()
+    # show simplified version of the miniscript
+    policy = root.lift()
+
     await confirm_action(
         "/bitcoin/miniscript/register_policy",
         "Inheritance wallet setup",
         action=f"Review and register the wallet's policy: {msg.name}",
-        extra_menu_items=[("Wallet descriptor", msg.template)],
+        extra_menu_items=[("Wallet descriptor", policy)],
     )
 
     for i, xpub in enumerate(msg.xpubs):

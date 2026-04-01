@@ -26,7 +26,7 @@ from ...common import is_core
 from ...input_flows import InputFlowConfirmAllWarnings
 
 
-@pytest.mark.xfail(reason="Need to update the MAC constant after removing a message field")
+@pytest.mark.xfail(reason="Need to update the MAC constant after removing a message field; policy is invalid.")
 def test_registerpolicy(session: Session):
     assert (
         btc.register_policy(
