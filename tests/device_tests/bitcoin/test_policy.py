@@ -154,3 +154,66 @@ def test_getpolicyaddress_complex(session: Session):
     ).address
 
     assert address == "bc1qkye36enq7qzxadptuhh4v9t09zhelpw3cz9n0knvg2ayhdns5c7sc6vyde"
+
+
+xpubs_adys = [
+    "xpub6CX2v8gD4Lx1tQDrWfDk4RjDsWrqn1SX6Q2p8ACtWsjwSEtyA1HYGVpUNJExtjmsmpTh68h2BrVcRfFFBhJcSSz8SmXcF4crr3zNhKvRTRM",
+    "xpub6By2dbMpSdtCVycBc2MjC949ksbuE6tHwVNk53zKEGfUrE2PGF3a3D2YLeokHJPDLHAnm7aGoxT47dWb6m3BmXmhbbKT7dqRXaAridfmRqq",
+    "xpub6Ctf53JHVC5K4JHwatPdJyXjzADFQt7pazJdQ4rc7j1chsQW6KcJUHFDbBn6e5mvGDEnFhFBCkX383uvzq14Y9Ado5qn5Y7qBiXi5DtVBda",
+    "xpub6BogqrbNGr4oC7TSMSxeAjWYGvCZ6ykK3m9XWUbH1B3wvs3JNNrXDKXjPSgfnHfyS1xJ6gis8Ngy5KCxkAD77zUjUMaM3CtrbDmUPFNoUAJ",
+    "xpub6Bv82ixJNjgxru2C64FdNMT2zcpDtGCXwvbUwAajMjG2xspFuEws2a1FNCDbHfSYPJkE82bLdAKauQ3e4Ro5ToX2zGM9v8RRE9FUyVgtDw7",
+]
+
+data_complex_adys = (
+    (
+        "Corporate Wallet",
+        "andor(pk(@3/0/0),after(1767225600),multi(2,@0/0/0,@1/0/0,@2/0/0))",
+        "bc1q8ptytc24ztnhhe0ksd7ngq56sf5afe8erz6phhtw4yxh7yk5kx3q880634",
+    ),
+    (
+        "Emergency Recovery",
+        "or_d(pk(@0/0/0),and_v(v:thresh(2,pkh(@1/0/0),a:pkh(@2/0/0),a:pkh(@3/0/0)),older(1008)))",
+        "bc1qk6s8edzztsx0lfx5clr8xe6pxaz6wqmu0eah5u8jglg66zv7ldnsksr73p",
+    ),
+    (
+        "2FA + Backup",
+        "and_v(v:pk(@0/0/0),andor(pk(@1/0/0),hash160(6c60f404f8167a38fc70eaf8aa17ac351023bef8),older(52560)))",
+        "bc1qfr0lnd8ujtech9l5p6llh8wusz4779ezjt0xpz6ntnw3lzqspnhqkz98lv",
+    ),
+    (
+        "HODL Wallet",
+        "or_d(pk(@0/0/0),and_v(v:thresh(3,pkh(@1/0/0),a:pkh(@2/0/0),a:pkh(@3/0/0),a:pkh(@4/0/0)),older(52560)))",
+        "bc1qy7sn46zry0x039ydl6j3jalj63vsuhg64c0s8ms9wuejz3mx9kpsqkga9y",
+    ),
+    (
+        "Timelocked Multisig",
+        "and_v(v:multi(2,@0/0/0,@1/0/0,@2/0/0),after(1767225600))",
+        "bc1qtw2r0rs7u5cusde4lfvnepeshyuy87ujx5tudk30un6h6ujxj30sx9dyqs",
+    ),
+    (
+        "Atomic Swap",
+        "and_v(v:pk(@0/0/0),andor(pk(@1/0/0),sha256(e258d248fda94c63753607f7c4494ee0fcbe92f1a76bfdac795c9d84101eb317),older(144)))",
+        "bc1qlxxylc6h34j5pw45yp4dnj9n9m2ney4cg97wawxe8jkpt7c4k0cqlxvlvl",
+    ),
+)
+
+
+@pytest.mark.parametrize("policy, miniscript, address", data_complex_adys)
+def test_getpolicyaddress_complex_adys(
+    session: Session, policy: str, miniscript: str, address: str
+):
+    mac = btc.register_policy(session, "Bitcoin", policy, miniscript, xpubs_adys).mac
+
+    assert (
+        btc.get_policy_address(
+            session,
+            "Bitcoin",
+            policy,
+            miniscript,
+            xpubs_adys,
+            mac,
+            [],
+            [],
+        ).address
+        == address
+    )
