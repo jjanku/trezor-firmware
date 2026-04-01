@@ -81,38 +81,3 @@ async def get_policy_address(
         )
 
     return Address(address=address)
-
-
-def get_push_number_hex(n: int) -> str:
-    """
-    Encodes a positive integer (1-65535) into Bitcoin Script hex.
-
-    Raises:
-        ValueError: If n <= 0 or n > 65535.
-    """
-    from ubinascii import hexlify, unhexlify
-
-    if n <= 0:
-        raise ValueError("Input must be strictly positive (greater than 0).")
-    if n > 65535:
-        raise ValueError("Input must be 65535 or less.")
-
-    # Handle Small Numbers (OP_1 to OP_16)
-    if n <= 16:
-        # 0x51 is OP_1, 0x60 is OP_16
-        return hexlify(0x50 + n)[2:]
-
-    # Handle General Numbers (17 - 65535)
-    # Calculate minimum bytes needed to represent the number
-    length = (n.bit_length() + 7) // 8
-    data = bytearray(n.to_bytes(length, "little"))
-
-    # Check the Most Significant Bit (MSB) of the last byte.
-    # If it is 1 (e.g. 0x80), Bitcoin will interpret it as negative.
-    # We must append a 0x00 byte to keep it positive.
-    if data[-1] & 0x80:
-        data.append(0x00)
-
-    # Since the max is 65535, the resulting byte length will never exceed 3.
-    # We can simply use the length as the opcode (e.g., 01, 02, 03).
-    return f"{len(data):02x}" + data
