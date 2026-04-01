@@ -483,9 +483,9 @@ class LogicalNode(FragmentNode):
         if self.type == "andor":
             self.children[0].lower(buf)
             buf.append(op.OP_NOTIF)
-            self.children[1].lower(buf)
-            buf.append(op.OP_ELSE)
             self.children[2].lower(buf)
+            buf.append(op.OP_ELSE)
+            self.children[1].lower(buf)
             buf.append(op.OP_ENDIF)
         elif self.type in _bin2ops:
             pre, mid, post = _bin2ops[self.type]
