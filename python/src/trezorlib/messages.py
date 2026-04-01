@@ -1731,7 +1731,6 @@ class Policy(protobuf.MessageType):
         1: protobuf.Field("name", "string", repeated=False, required=True),
         2: protobuf.Field("template", "string", repeated=False, required=True),
         3: protobuf.Field("xpubs", "string", repeated=True, required=False, default=None),
-        4: protobuf.Field("blocks", "uint32", repeated=False, required=True),
         5: protobuf.Field("coin_name", "string", repeated=False, required=False, default='Bitcoin'),
     }
 
@@ -1740,14 +1739,12 @@ class Policy(protobuf.MessageType):
         *,
         name: "str",
         template: "str",
-        blocks: "int",
         xpubs: Optional[Sequence["str"]] = None,
         coin_name: Optional["str"] = 'Bitcoin',
     ) -> None:
         self.xpubs: Sequence["str"] = xpubs if xpubs is not None else []
         self.name = name
         self.template = template
-        self.blocks = blocks
         self.coin_name = coin_name
 
 
@@ -1770,8 +1767,8 @@ class GetPolicyAddress(protobuf.MessageType):
     FIELDS = {
         1: protobuf.Field("policy", "Policy", repeated=False, required=True),
         2: protobuf.Field("mac", "bytes", repeated=False, required=True),
-        3: protobuf.Field("index", "uint32", repeated=False, required=True),
-        4: protobuf.Field("change", "bool", repeated=False, required=True),
+        3: protobuf.Field("changes", "bool", repeated=True, required=False, default=None),
+        4: protobuf.Field("indices", "uint32", repeated=True, required=False, default=None),
         5: protobuf.Field("show_display", "bool", repeated=False, required=False, default=None),
         6: protobuf.Field("chunkify", "bool", repeated=False, required=False, default=None),
         7: protobuf.Field("coin_name", "string", repeated=False, required=False, default='Bitcoin'),
@@ -1782,16 +1779,16 @@ class GetPolicyAddress(protobuf.MessageType):
         *,
         policy: "Policy",
         mac: "bytes",
-        index: "int",
-        change: "bool",
+        changes: Optional[Sequence["bool"]] = None,
+        indices: Optional[Sequence["int"]] = None,
         show_display: Optional["bool"] = None,
         chunkify: Optional["bool"] = None,
         coin_name: Optional["str"] = 'Bitcoin',
     ) -> None:
+        self.changes: Sequence["bool"] = changes if changes is not None else []
+        self.indices: Sequence["int"] = indices if indices is not None else []
         self.policy = policy
         self.mac = mac
-        self.index = index
-        self.change = change
         self.show_display = show_display
         self.chunkify = chunkify
         self.coin_name = coin_name

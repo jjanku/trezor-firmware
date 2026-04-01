@@ -508,14 +508,12 @@ def verify_message(
 )
 @click.option("-x", "--xpub", multiple=True, help="A non-empty list of xpubs")
 @click.option("-c", "--coin", default=DEFAULT_COIN)
-@click.option("-b", "--blocks", type=int)
 @with_session
 def register_policy(
     session: "Session",
     coin: str,
     name: str,
     template: str,
-    blocks: int,
     xpub: list[str],
 ) -> str:
     """Register a policy and return the resulting MAC."""
@@ -524,7 +522,6 @@ def register_policy(
         coin_name=coin,
         name=name,
         template=template,
-        blocks=blocks,
         xpubs=xpub,
     )
     return resp.mac.hex()

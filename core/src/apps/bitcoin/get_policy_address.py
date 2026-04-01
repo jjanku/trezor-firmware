@@ -22,7 +22,8 @@ async def get_policy_address(
     from trezor.ui.layouts import show_address
     from trezor.wire import DataError
 
-    from .addresses import ecdsa_hash_pubkey, encode_bech32_address
+    from .addresses import encode_bech32_address
+    from .miniscript import Parser, for_each_key
 
     key = keychain.derive_slip21([b"SLIP-0019", b"Trezor-Policy"]).key()
 
@@ -34,35 +35,22 @@ async def get_policy_address(
     if policy_mac != msg.mac:
         raise DataError("Invalid MAC")
 
-    # Deserialize xpubs
-    # Bitcoin mainnet xpub version: 0x0488b21e, testnet: 0x043587cf
-    xpub_version = 0x0488B21E if coin.coin_name == "Bitcoin" else 0x043587CF
-    node1 = bip32.deserialize_public(msg.policy.xpubs[0], xpub_version, coin.curve_name)
+    root = Parser(coin, msg.policy.template).parse()
 
-    node1.derive(int(msg.change), True)
-    node1.derive(msg.index + 1, True)
-    pk1 = node1.public_key()
-    print(f"pk1: {hexlify(pk1)}")
+    def _fix_key(key):
+        key.xpub = msg.policy.xpubs[key.alias]
+        # this only makes sense if aliases are not repeated in template or
+        # if repeated aliases in the template are followed by the same
+        # recv&change / index spec
+        if isinstance(key.change, tuple):
+            key.change = key.change[msg.changes[key.alias]]
+        if key.index is None:
+            key.index = msg.indices[key.alias]
 
-    node2 = bip32.deserialize_public(msg.policy.xpubs[1], xpub_version, coin.curve_name)
-    node2.derive(int(msg.change), True)
-    node2.derive(msg.index + 1, True)
-    pk2 = node2.public_key()
-    print(f"pk2: {hexlify(pk2)}")
-    pk2_hash = ecdsa_hash_pubkey(pk2, coin)
-    print(f"pk2_hash: {hexlify(pk2_hash)}")
+    for_each_key(root, _fix_key)
 
-    # Build the witness script
-    assert msg.policy.blocks <= 16
-    script = (
-        b"\x21"  # OP_PUSHBYTES_33
-        + pk1
-        + b"\xac\x73\x64\x76\xa9\x14"  # OP_CHECKSIG OP_IFDUP OP_NOTIF OP_DUP OP_HASH160 OP_PUSHBYTES_20
-        + pk2_hash  # pk2_hash (20 bytes)
-        + b"\x88\xad"  # OP_EQUALVERIFY OP_CHECKSIGVERIFY
-        + bytes([0x50 + msg.policy.blocks])  # OP_1 to OP_16
-        + b"\xb2\x68"  # OP_CSV OP_ENDIF
-    )
+    script = bytearray()
+    root.lower(script)
     print(f"script: {hexlify(script)}")
 
     # Hash the witness script with SHA256

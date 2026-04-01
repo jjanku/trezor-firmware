@@ -930,7 +930,6 @@ if TYPE_CHECKING:
         name: "str"
         template: "str"
         xpubs: "list[str]"
-        blocks: "int"
         coin_name: "str"
 
         def __init__(
@@ -938,7 +937,6 @@ if TYPE_CHECKING:
             *,
             name: "str",
             template: "str",
-            blocks: "int",
             xpubs: "list[str] | None" = None,
             coin_name: "str | None" = None,
         ) -> None:
@@ -965,8 +963,8 @@ if TYPE_CHECKING:
     class GetPolicyAddress(protobuf.MessageType):
         policy: "Policy"
         mac: "AnyBytes"
-        index: "int"
-        change: "bool"
+        changes: "list[bool]"
+        indices: "list[int]"
         show_display: "bool | None"
         chunkify: "bool | None"
         coin_name: "str"
@@ -976,8 +974,8 @@ if TYPE_CHECKING:
             *,
             policy: "Policy",
             mac: "AnyBytes",
-            index: "int",
-            change: "bool",
+            changes: "list[bool] | None" = None,
+            indices: "list[int] | None" = None,
             show_display: "bool | None" = None,
             chunkify: "bool | None" = None,
             coin_name: "str | None" = None,

@@ -11884,8 +11884,6 @@ pub struct Policy {
     pub template: ::std::option::Option<::std::string::String>,
     // @@protoc_insertion_point(field:hw.trezor.messages.bitcoin.Policy.xpubs)
     pub xpubs: ::std::vec::Vec<::std::string::String>,
-    // @@protoc_insertion_point(field:hw.trezor.messages.bitcoin.Policy.blocks)
-    pub blocks: ::std::option::Option<u32>,
     // @@protoc_insertion_point(field:hw.trezor.messages.bitcoin.Policy.coin_name)
     pub coin_name: ::std::option::Option<::std::string::String>,
     // special fields
@@ -11976,25 +11974,6 @@ impl Policy {
         self.template.take().unwrap_or_else(|| ::std::string::String::new())
     }
 
-    // required uint32 blocks = 4;
-
-    pub fn blocks(&self) -> u32 {
-        self.blocks.unwrap_or(0)
-    }
-
-    pub fn clear_blocks(&mut self) {
-        self.blocks = ::std::option::Option::None;
-    }
-
-    pub fn has_blocks(&self) -> bool {
-        self.blocks.is_some()
-    }
-
-    // Param is passed by value, moved
-    pub fn set_blocks(&mut self, v: u32) {
-        self.blocks = ::std::option::Option::Some(v);
-    }
-
     // optional string coin_name = 5;
 
     pub fn coin_name(&self) -> &str {
@@ -12032,7 +12011,7 @@ impl Policy {
     }
 
     fn generated_message_descriptor_data() -> ::protobuf::reflect::GeneratedMessageDescriptorData {
-        let mut fields = ::std::vec::Vec::with_capacity(5);
+        let mut fields = ::std::vec::Vec::with_capacity(4);
         let mut oneofs = ::std::vec::Vec::with_capacity(0);
         fields.push(::protobuf::reflect::rt::v2::make_option_accessor::<_, _>(
             "name",
@@ -12048,11 +12027,6 @@ impl Policy {
             "xpubs",
             |m: &Policy| { &m.xpubs },
             |m: &mut Policy| { &mut m.xpubs },
-        ));
-        fields.push(::protobuf::reflect::rt::v2::make_option_accessor::<_, _>(
-            "blocks",
-            |m: &Policy| { &m.blocks },
-            |m: &mut Policy| { &mut m.blocks },
         ));
         fields.push(::protobuf::reflect::rt::v2::make_option_accessor::<_, _>(
             "coin_name",
@@ -12077,9 +12051,6 @@ impl ::protobuf::Message for Policy {
         if self.template.is_none() {
             return false;
         }
-        if self.blocks.is_none() {
-            return false;
-        }
         true
     }
 
@@ -12094,9 +12065,6 @@ impl ::protobuf::Message for Policy {
                 },
                 26 => {
                     self.xpubs.push(is.read_string()?);
-                },
-                32 => {
-                    self.blocks = ::std::option::Option::Some(is.read_uint32()?);
                 },
                 42 => {
                     self.coin_name = ::std::option::Option::Some(is.read_string()?);
@@ -12122,9 +12090,6 @@ impl ::protobuf::Message for Policy {
         for value in &self.xpubs {
             my_size += ::protobuf::rt::string_size(3, &value);
         };
-        if let Some(v) = self.blocks {
-            my_size += ::protobuf::rt::uint32_size(4, v);
-        }
         if let Some(v) = self.coin_name.as_ref() {
             my_size += ::protobuf::rt::string_size(5, &v);
         }
@@ -12143,9 +12108,6 @@ impl ::protobuf::Message for Policy {
         for v in &self.xpubs {
             os.write_string(3, &v)?;
         };
-        if let Some(v) = self.blocks {
-            os.write_uint32(4, v)?;
-        }
         if let Some(v) = self.coin_name.as_ref() {
             os.write_string(5, v)?;
         }
@@ -12169,7 +12131,6 @@ impl ::protobuf::Message for Policy {
         self.name = ::std::option::Option::None;
         self.template = ::std::option::Option::None;
         self.xpubs.clear();
-        self.blocks = ::std::option::Option::None;
         self.coin_name = ::std::option::Option::None;
         self.special_fields.clear();
     }
@@ -12179,7 +12140,6 @@ impl ::protobuf::Message for Policy {
             name: ::std::option::Option::None,
             template: ::std::option::Option::None,
             xpubs: ::std::vec::Vec::new(),
-            blocks: ::std::option::Option::None,
             coin_name: ::std::option::Option::None,
             special_fields: ::protobuf::SpecialFields::new(),
         };
@@ -12373,10 +12333,10 @@ pub struct GetPolicyAddress {
     pub policy: ::protobuf::MessageField<Policy>,
     // @@protoc_insertion_point(field:hw.trezor.messages.bitcoin.GetPolicyAddress.mac)
     pub mac: ::std::option::Option<::std::vec::Vec<u8>>,
-    // @@protoc_insertion_point(field:hw.trezor.messages.bitcoin.GetPolicyAddress.index)
-    pub index: ::std::option::Option<u32>,
-    // @@protoc_insertion_point(field:hw.trezor.messages.bitcoin.GetPolicyAddress.change)
-    pub change: ::std::option::Option<bool>,
+    // @@protoc_insertion_point(field:hw.trezor.messages.bitcoin.GetPolicyAddress.changes)
+    pub changes: ::std::vec::Vec<bool>,
+    // @@protoc_insertion_point(field:hw.trezor.messages.bitcoin.GetPolicyAddress.indices)
+    pub indices: ::std::vec::Vec<u32>,
     // @@protoc_insertion_point(field:hw.trezor.messages.bitcoin.GetPolicyAddress.show_display)
     pub show_display: ::std::option::Option<bool>,
     // @@protoc_insertion_point(field:hw.trezor.messages.bitcoin.GetPolicyAddress.chunkify)
@@ -12433,44 +12393,6 @@ impl GetPolicyAddress {
     // Take field
     pub fn take_mac(&mut self) -> ::std::vec::Vec<u8> {
         self.mac.take().unwrap_or_else(|| ::std::vec::Vec::new())
-    }
-
-    // required uint32 index = 3;
-
-    pub fn index(&self) -> u32 {
-        self.index.unwrap_or(0)
-    }
-
-    pub fn clear_index(&mut self) {
-        self.index = ::std::option::Option::None;
-    }
-
-    pub fn has_index(&self) -> bool {
-        self.index.is_some()
-    }
-
-    // Param is passed by value, moved
-    pub fn set_index(&mut self, v: u32) {
-        self.index = ::std::option::Option::Some(v);
-    }
-
-    // required bool change = 4;
-
-    pub fn change(&self) -> bool {
-        self.change.unwrap_or(false)
-    }
-
-    pub fn clear_change(&mut self) {
-        self.change = ::std::option::Option::None;
-    }
-
-    pub fn has_change(&self) -> bool {
-        self.change.is_some()
-    }
-
-    // Param is passed by value, moved
-    pub fn set_change(&mut self, v: bool) {
-        self.change = ::std::option::Option::Some(v);
     }
 
     // optional bool show_display = 5;
@@ -12560,15 +12482,15 @@ impl GetPolicyAddress {
             |m: &GetPolicyAddress| { &m.mac },
             |m: &mut GetPolicyAddress| { &mut m.mac },
         ));
-        fields.push(::protobuf::reflect::rt::v2::make_option_accessor::<_, _>(
-            "index",
-            |m: &GetPolicyAddress| { &m.index },
-            |m: &mut GetPolicyAddress| { &mut m.index },
+        fields.push(::protobuf::reflect::rt::v2::make_vec_simpler_accessor::<_, _>(
+            "changes",
+            |m: &GetPolicyAddress| { &m.changes },
+            |m: &mut GetPolicyAddress| { &mut m.changes },
         ));
-        fields.push(::protobuf::reflect::rt::v2::make_option_accessor::<_, _>(
-            "change",
-            |m: &GetPolicyAddress| { &m.change },
-            |m: &mut GetPolicyAddress| { &mut m.change },
+        fields.push(::protobuf::reflect::rt::v2::make_vec_simpler_accessor::<_, _>(
+            "indices",
+            |m: &GetPolicyAddress| { &m.indices },
+            |m: &mut GetPolicyAddress| { &mut m.indices },
         ));
         fields.push(::protobuf::reflect::rt::v2::make_option_accessor::<_, _>(
             "show_display",
@@ -12603,12 +12525,6 @@ impl ::protobuf::Message for GetPolicyAddress {
         if self.mac.is_none() {
             return false;
         }
-        if self.index.is_none() {
-            return false;
-        }
-        if self.change.is_none() {
-            return false;
-        }
         for v in &self.policy {
             if !v.is_initialized() {
                 return false;
@@ -12626,11 +12542,17 @@ impl ::protobuf::Message for GetPolicyAddress {
                 18 => {
                     self.mac = ::std::option::Option::Some(is.read_bytes()?);
                 },
+                26 => {
+                    is.read_repeated_packed_bool_into(&mut self.changes)?;
+                },
                 24 => {
-                    self.index = ::std::option::Option::Some(is.read_uint32()?);
+                    self.changes.push(is.read_bool()?);
+                },
+                34 => {
+                    is.read_repeated_packed_uint32_into(&mut self.indices)?;
                 },
                 32 => {
-                    self.change = ::std::option::Option::Some(is.read_bool()?);
+                    self.indices.push(is.read_uint32()?);
                 },
                 40 => {
                     self.show_display = ::std::option::Option::Some(is.read_bool()?);
@@ -12660,12 +12582,10 @@ impl ::protobuf::Message for GetPolicyAddress {
         if let Some(v) = self.mac.as_ref() {
             my_size += ::protobuf::rt::bytes_size(2, &v);
         }
-        if let Some(v) = self.index {
-            my_size += ::protobuf::rt::uint32_size(3, v);
-        }
-        if let Some(v) = self.change {
-            my_size += 1 + 1;
-        }
+        my_size += 2 * self.changes.len() as u64;
+        for value in &self.indices {
+            my_size += ::protobuf::rt::uint32_size(4, *value);
+        };
         if let Some(v) = self.show_display {
             my_size += 1 + 1;
         }
@@ -12687,12 +12607,12 @@ impl ::protobuf::Message for GetPolicyAddress {
         if let Some(v) = self.mac.as_ref() {
             os.write_bytes(2, v)?;
         }
-        if let Some(v) = self.index {
-            os.write_uint32(3, v)?;
-        }
-        if let Some(v) = self.change {
-            os.write_bool(4, v)?;
-        }
+        for v in &self.changes {
+            os.write_bool(3, *v)?;
+        };
+        for v in &self.indices {
+            os.write_uint32(4, *v)?;
+        };
         if let Some(v) = self.show_display {
             os.write_bool(5, v)?;
         }
@@ -12721,8 +12641,8 @@ impl ::protobuf::Message for GetPolicyAddress {
     fn clear(&mut self) {
         self.policy.clear();
         self.mac = ::std::option::Option::None;
-        self.index = ::std::option::Option::None;
-        self.change = ::std::option::Option::None;
+        self.changes.clear();
+        self.indices.clear();
         self.show_display = ::std::option::Option::None;
         self.chunkify = ::std::option::Option::None;
         self.coin_name = ::std::option::Option::None;
@@ -12733,8 +12653,8 @@ impl ::protobuf::Message for GetPolicyAddress {
         static instance: GetPolicyAddress = GetPolicyAddress {
             policy: ::protobuf::MessageField::none(),
             mac: ::std::option::Option::None,
-            index: ::std::option::Option::None,
-            change: ::std::option::Option::None,
+            changes: ::std::vec::Vec::new(),
+            indices: ::std::vec::Vec::new(),
             show_display: ::std::option::Option::None,
             chunkify: ::std::option::Option::None,
             coin_name: ::std::option::Option::None,
@@ -13342,30 +13262,30 @@ static file_descriptor_proto_data: &'static [u8] = b"\
     nR\x08coinName\x12Z\n\x0bscript_type\x18\x07\x20\x01(\x0e2+.hw.trezor.me\
     ssages.bitcoin.InputScriptType:\x0cSPENDADDRESSR\nscriptType\x12P\n\x0ba\
     mount_unit\x18\x08\x20\x01(\x0e2&.hw.trezor.messages.bitcoin.AmountUnit:\
-    \x07BITCOINR\namountUnit\"\x8c\x01\n\x06Policy\x12\x12\n\x04name\x18\x01\
-    \x20\x02(\tR\x04name\x12\x1a\n\x08template\x18\x02\x20\x02(\tR\x08templa\
-    te\x12\x14\n\x05xpubs\x18\x03\x20\x03(\tR\x05xpubs\x12\x16\n\x06blocks\
-    \x18\x04\x20\x02(\rR\x06blocks\x12$\n\tcoin_name\x18\x05\x20\x01(\t:\x07\
-    BitcoinR\x08coinName\"&\n\x12PolicyRegistration\x12\x10\n\x03mac\x18\x01\
-    \x20\x02(\x0cR\x03mac\"\xf3\x01\n\x10GetPolicyAddress\x12:\n\x06policy\
-    \x18\x01\x20\x02(\x0b2\".hw.trezor.messages.bitcoin.PolicyR\x06policy\
-    \x12\x10\n\x03mac\x18\x02\x20\x02(\x0cR\x03mac\x12\x14\n\x05index\x18\
-    \x03\x20\x02(\rR\x05index\x12\x16\n\x06change\x18\x04\x20\x02(\x08R\x06c\
-    hange\x12!\n\x0cshow_display\x18\x05\x20\x01(\x08R\x0bshowDisplay\x12\
-    \x1a\n\x08chunkify\x18\x06\x20\x01(\x08R\x08chunkify\x12$\n\tcoin_name\
-    \x18\x07\x20\x01(\t:\x07BitcoinR\x08coinName*~\n\x0fInputScriptType\x12\
-    \x10\n\x0cSPENDADDRESS\x10\0\x12\x11\n\rSPENDMULTISIG\x10\x01\x12\x0c\n\
-    \x08EXTERNAL\x10\x02\x12\x10\n\x0cSPENDWITNESS\x10\x03\x12\x14\n\x10SPEN\
-    DP2SHWITNESS\x10\x04\x12\x10\n\x0cSPENDTAPROOT\x10\x05*\x99\x01\n\x10Out\
-    putScriptType\x12\x10\n\x0cPAYTOADDRESS\x10\0\x12\x13\n\x0fPAYTOSCRIPTHA\
-    SH\x10\x01\x12\x11\n\rPAYTOMULTISIG\x10\x02\x12\x11\n\rPAYTOOPRETURN\x10\
-    \x03\x12\x10\n\x0cPAYTOWITNESS\x10\x04\x12\x14\n\x10PAYTOP2SHWITNESS\x10\
-    \x05\x12\x10\n\x0cPAYTOTAPROOT\x10\x06*.\n\x16DecredStakingSpendType\x12\
-    \t\n\x05SSGen\x10\0\x12\t\n\x05SSRTX\x10\x01*J\n\nAmountUnit\x12\x0b\n\
-    \x07BITCOIN\x10\0\x12\x10\n\x0cMILLIBITCOIN\x10\x01\x12\x10\n\x0cMICROBI\
-    TCOIN\x10\x02\x12\x0b\n\x07SATOSHI\x10\x03*8\n\x14MultisigPubkeysOrder\
-    \x12\r\n\tPRESERVED\x10\0\x12\x11\n\rLEXICOGRAPHIC\x10\x01B?\n#com.satos\
-    hilabs.trezor.lib.protobufB\x14TrezorMessageBitcoin\x80\xa6\x1d\x01\
+    \x07BITCOINR\namountUnit\"t\n\x06Policy\x12\x12\n\x04name\x18\x01\x20\
+    \x02(\tR\x04name\x12\x1a\n\x08template\x18\x02\x20\x02(\tR\x08template\
+    \x12\x14\n\x05xpubs\x18\x03\x20\x03(\tR\x05xpubs\x12$\n\tcoin_name\x18\
+    \x05\x20\x01(\t:\x07BitcoinR\x08coinName\"&\n\x12PolicyRegistration\x12\
+    \x10\n\x03mac\x18\x01\x20\x02(\x0cR\x03mac\"\xf9\x01\n\x10GetPolicyAddre\
+    ss\x12:\n\x06policy\x18\x01\x20\x02(\x0b2\".hw.trezor.messages.bitcoin.P\
+    olicyR\x06policy\x12\x10\n\x03mac\x18\x02\x20\x02(\x0cR\x03mac\x12\x18\n\
+    \x07changes\x18\x03\x20\x03(\x08R\x07changes\x12\x18\n\x07indices\x18\
+    \x04\x20\x03(\rR\x07indices\x12!\n\x0cshow_display\x18\x05\x20\x01(\x08R\
+    \x0bshowDisplay\x12\x1a\n\x08chunkify\x18\x06\x20\x01(\x08R\x08chunkify\
+    \x12$\n\tcoin_name\x18\x07\x20\x01(\t:\x07BitcoinR\x08coinName*~\n\x0fIn\
+    putScriptType\x12\x10\n\x0cSPENDADDRESS\x10\0\x12\x11\n\rSPENDMULTISIG\
+    \x10\x01\x12\x0c\n\x08EXTERNAL\x10\x02\x12\x10\n\x0cSPENDWITNESS\x10\x03\
+    \x12\x14\n\x10SPENDP2SHWITNESS\x10\x04\x12\x10\n\x0cSPENDTAPROOT\x10\x05\
+    *\x99\x01\n\x10OutputScriptType\x12\x10\n\x0cPAYTOADDRESS\x10\0\x12\x13\
+    \n\x0fPAYTOSCRIPTHASH\x10\x01\x12\x11\n\rPAYTOMULTISIG\x10\x02\x12\x11\n\
+    \rPAYTOOPRETURN\x10\x03\x12\x10\n\x0cPAYTOWITNESS\x10\x04\x12\x14\n\x10P\
+    AYTOP2SHWITNESS\x10\x05\x12\x10\n\x0cPAYTOTAPROOT\x10\x06*.\n\x16DecredS\
+    takingSpendType\x12\t\n\x05SSGen\x10\0\x12\t\n\x05SSRTX\x10\x01*J\n\nAmo\
+    untUnit\x12\x0b\n\x07BITCOIN\x10\0\x12\x10\n\x0cMILLIBITCOIN\x10\x01\x12\
+    \x10\n\x0cMICROBITCOIN\x10\x02\x12\x0b\n\x07SATOSHI\x10\x03*8\n\x14Multi\
+    sigPubkeysOrder\x12\r\n\tPRESERVED\x10\0\x12\x11\n\rLEXICOGRAPHIC\x10\
+    \x01B?\n#com.satoshilabs.trezor.lib.protobufB\x14TrezorMessageBitcoin\
+    \x80\xa6\x1d\x01\
 ";
 
 /// `FileDescriptorProto` object which was a source for this generated file

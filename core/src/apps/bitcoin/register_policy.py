@@ -25,19 +25,13 @@ async def register_policy(
         extra_menu_items=[("Wallet descriptor", msg.template)],
     )
 
-    await confirm_value(
-        "Primary key",
-        msg.xpubs[0],
-        "Allows for spending available funds at any time.",
-        "/bitcoin/miniscript/register_policy",
-    )
-
-    await confirm_value(
-        "Inheritance key",
-        msg.xpubs[1],
-        f"Allows for spending available funds after {msg.blocks} blocks.",
-        "/bitcoin/miniscript/register_policy",
-    )
+    for i, xpub in enumerate(msg.xpubs):
+        await confirm_value(
+            f"Key @{i}",
+            xpub,
+            "",
+            "/bitcoin/miniscript/register_policy",
+        )
 
     key = keychain.derive_slip21([b"SLIP-0019", b"Trezor-Policy"]).key()
 
