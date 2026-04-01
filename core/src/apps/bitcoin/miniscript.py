@@ -127,8 +127,10 @@ class Parser:
         return int(chunk)
 
     def _parse_hex(self) -> bytes:
+        from ubinascii import unhexlify
+
         chunk = self.tokenizer.match(Token.ID)
-        return bytes.fromhex(chunk)
+        return unhexlify(chunk)
 
     def _parse_key(self) -> "Key":
         token, _ = self.tokenizer.next()
